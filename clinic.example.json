@@ -1,0 +1,15 @@
+{
+  "doctors": [
+    { "id": "medic-1", "name": "Dr. Exemplu Unu", "role": "Medic de familie" },
+    { "id": "medic-2", "name": "Dr. Exemplu Doi", "role": "Medicină de familie și medicina muncii" }
+  ],
+  "defaultDoctorId": "medic-2",
+  "contact": {
+    "address": ["Str. Exemplu nr. 1", "Târgu Mureș, Mureș"],
+    "mapUrl": "https://maps.google.com/?q=T%C3%A2rgu+Mure%C8%99",
+    "phones": [
+      { "display": "0200 000 000", "tel": "+40200000000" },
+      { "display": "0700 000 000", "tel": "+40700000000" }
+    ]
+  }
+}

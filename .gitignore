@@ -1,0 +1,11 @@
+data/
+.env
+clinic.json
+.env.*
+!.env.example
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+npm-debug.log*

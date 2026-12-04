@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+.next
+dist
+coverage
+data
+*.tsbuildinfo
+npm-debug.log*
+
+# Never bake secrets or patient data into the image.
+.env
+.env.*
+!.env.example
+*.csv
+*.sqlite
+*.sqlite-*
