@@ -62,20 +62,24 @@ This setup is for local trials only. It runs in development mode, which skips Tu
 
 ## Share a preview with stakeholders
 
-To let others try the portal for a limited time, run the production build behind a shared password and publish it through a temporary [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/). It needs no Cloudflare account or open ports, and it runs only while your machine does. Requires Docker with Compose v2, Bash, and curl; on Windows, run it from WSL.
+To let others try the portal for a limited time, run the production build behind a shared password and publish it through a temporary [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/). It needs no Cloudflare account or open ports, and it runs only while your machine does. Requires Docker with Compose v2 (on Windows, Docker Desktop) and PowerShell: the Windows PowerShell built into Windows, or PowerShell 7 on any system.
 
-```sh
-cp clinic.example.json clinic.json   # once; fill in the real details
-scripts/preview-tunnel.sh up         # prints the https://….trycloudflare.com URL and the shared login
-scripts/preview-tunnel.sh status     # shows them again
-scripts/preview-tunnel.sh down       # stops the preview and keeps its data
-scripts/preview-tunnel.sh reset      # stops it and deletes its appointments and CNP hashes
+From the project folder in PowerShell:
+
+```powershell
+Copy-Item clinic.example.json clinic.json   # once; fill in the real details
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 up       # prints the https://….trycloudflare.com URL and the shared login
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 status   # shows them again
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 down     # stops the preview and keeps its data
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 reset    # stops it and deletes its appointments and CNP hashes
 ```
+
+`-ExecutionPolicy Bypass` applies only to that one run; Windows blocks unsigned scripts by default. With PowerShell 7, use `pwsh` instead of `powershell`.
 
 - **Access:** send stakeholders the URL and the shared login (user `preview` and a generated password). Every request needs it. The admin page is at `/admin`; its credentials are in `.env.tunnel`.
 - **Test patients:** sign in at `/admin` and register made-up CNPs. Use only fictional CNPs and email addresses that testers agree to share.
 - **Emails:** confirmation emails are caught by Mailpit at `http://localhost:8025`; forward cancellation links by hand if needed. To deliver real emails, add `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM` for a dedicated sender account to `.env.tunnel` and run `up` again.
-- **Secrets:** `.env.tunnel` (gitignored, readable only by you) holds the generated app secret and passwords and is reused on every start. Delete it to generate new ones.
+- **Secrets:** `.env.tunnel` (gitignored, and readable only by your user account) holds the generated app secret and passwords and is reused on every start. Delete it to generate new ones.
 - **The URL changes** whenever the tunnel container restarts; run `up` again and share the new URL. Edits to `clinic.json` also take effect after `up`.
 - **Limits:** the preview uses Cloudflare's always-pass Turnstile test keys, because a real widget cannot be registered for a changing hostname. The password gate replaces that bot protection. Quick Tunnels are meant for testing and have no uptime guarantee.
 

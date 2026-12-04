@@ -11,12 +11,15 @@ const project = join(sandbox, "project");
 const fakeBin = join(sandbox, "bin");
 const log = join(sandbox, "calls.log");
 const tunnelUrl = "https://test-preview-url.trycloudflare.com";
+// The script targets Windows PowerShell 5.1 and PowerShell 7; CI runners include pwsh, so CI never skips.
+const hasPwsh = spawnSync("pwsh", ["-NoProfile", "-Command", "exit 0"]).status === 0;
+const skip = !hasPwsh && !process.env.CI ? "PowerShell 7 (pwsh) is not installed" : false;
 after(() => rmSync(sandbox, { recursive: true, force: true }));
 
 // Stand-ins for docker and curl record each call, so the script runs without Docker or a network.
 mkdirSync(join(project, "scripts"), { recursive: true });
 mkdirSync(fakeBin);
-copyFileSync(join(root, "scripts/preview-tunnel.sh"), join(project, "scripts/preview-tunnel.sh"));
+copyFileSync(join(root, "scripts/preview-tunnel.ps1"), join(project, "scripts/preview-tunnel.ps1"));
 writeFileSync(join(fakeBin, "docker"), `#!/usr/bin/env bash
 echo "docker $* | PUBLIC_ORIGIN=\${PUBLIC_ORIGIN:-} HASH=\${GATE_PASSWORD_HASH:-}" >> "$FAKE_LOG"
 case " $* " in
@@ -32,20 +35,20 @@ chmodSync(join(fakeBin, "curl"), 0o755);
 
 function preview(command: string, env: Record<string, string> = {}) {
   writeFileSync(log, "");
-  const result = spawnSync("bash", [join(project, "scripts/preview-tunnel.sh"), command], {
+  const result = spawnSync("pwsh", ["-NoProfile", "-NonInteractive", "-File", join(project, "scripts/preview-tunnel.ps1"), command], {
     encoding: "utf8", env: { ...process.env, PATH: `${fakeBin}:${process.env.PATH}`, FAKE_LOG: log, ...env },
   });
   return { ...result, calls: readFileSync(log, "utf8").trim().split("\n").filter(Boolean) };
 }
 
-test("PRD-010: the preview refuses to start without clinic.json", () => {
+test("PRD-010: the preview refuses to start without clinic.json", { skip }, () => {
   const result = preview("up");
   assert.equal(result.status, 1);
   assert.match(result.stderr, /clinic\.json is missing/);
   assert.equal(result.calls.length, 0);
 });
 
-test("PRD-010: the preview publishes the gate with generated secrets and the tunnel URL as origin", () => {
+test("PRD-010: the preview publishes the gate with generated secrets and the tunnel URL as origin", { skip }, () => {
   writeFileSync(join(project, "clinic.json"), "{}");
   const first = preview("up");
   assert.equal(first.status, 0, first.stderr);

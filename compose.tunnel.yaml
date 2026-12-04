@@ -1,6 +1,6 @@
 # Stakeholder preview: the production build behind a password gate, published
 # through a temporary Cloudflare Quick Tunnel. Start and stop it with
-# scripts/preview-tunnel.sh, which supplies the tunnel URL and secrets.
+# scripts/preview-tunnel.ps1, which supplies the tunnel URL and secrets.
 # Only the tunnel reaches the gate; the app publishes no ports.
 name: empatia-care-preview
 
