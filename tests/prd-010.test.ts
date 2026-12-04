@@ -11,6 +11,7 @@ const project = join(sandbox, "project");
 const fakeBin = join(sandbox, "bin");
 const log = join(sandbox, "calls.log");
 const tunnelUrl = "https://test-preview-url.trycloudflare.com";
+const tunnelUrlPattern = "https://test-preview-url\\.trycloudflare\\.com"; // dots escaped: match only this host
 // The script targets Windows PowerShell 5.1 and PowerShell 7; CI runners include pwsh, so CI never skips.
 const hasPwsh = spawnSync("pwsh", ["-NoProfile", "-Command", "exit 0"]).status === 0;
 const skip = !hasPwsh && !process.env.CI ? "PowerShell 7 (pwsh) is not installed" : false;
@@ -65,15 +66,15 @@ test("PRD-010: the preview publishes the gate with generated secrets and the tun
   const tunnelStart = first.calls.findIndex((call) => / up -d tunnel /.test(call));
   const appStart = first.calls.findIndex((call) => / up -d --build app mailpit gate /.test(call));
   assert.ok(tunnelStart >= 0 && appStart > tunnelStart, first.calls.join("\n"));
-  assert.match(first.calls[appStart] || "", new RegExp(`PUBLIC_ORIGIN=${tunnelUrl} HASH=\\$2a\\$14\\$fakehash$`));
+  assert.match(first.calls[appStart] || "", new RegExp(`PUBLIC_ORIGIN=${tunnelUrlPattern} HASH=\\$2a\\$14\\$fakehash$`));
   assert.ok(first.calls.some((call) => call.includes("hash-password --plaintext " + gatePassword)));
-  assert.match(first.stdout, new RegExp(`Preview URL: +${tunnelUrl}`));
+  assert.match(first.stdout, new RegExp(`Preview URL: +${tunnelUrlPattern}`));
   assert.match(first.stdout, new RegExp(`Shared login: +preview / ${gatePassword}`));
   assert.doesNotMatch(first.stdout, new RegExp(adminPassword));
 
   assert.equal(preview("up").status, 0);
   assert.equal(readFileSync(secretsPath, "utf8"), secrets, "secrets are reused");
-  assert.match(preview("status", { FAKE_RUNNING: "1" }).stdout, new RegExp(tunnelUrl));
+  assert.match(preview("status", { FAKE_RUNNING: "1" }).stdout, new RegExp(tunnelUrlPattern));
   assert.match(preview("status").stdout, /not running/);
   assert.ok(preview("reset").calls.some((call) => call.includes(" down --volumes")));
 });
