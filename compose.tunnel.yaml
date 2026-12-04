@@ -1,0 +1,57 @@
+# Stakeholder preview: the production build behind a password gate, published
+# through a temporary Cloudflare Quick Tunnel. Start and stop it with
+# scripts/preview-tunnel.sh, which supplies the tunnel URL and secrets.
+# Only the tunnel reaches the gate; the app publishes no ports.
+name: empatia-care-preview
+
+services:
+  app:
+    build:
+      context: .
+      target: production
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      APP_SECRET: ${APP_SECRET:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Cloudflare's always-pass test keys: a Quick Tunnel hostname changes on
+      # every start, so a real widget cannot be registered for it.
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-1x00000000000000000000AA}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-1x0000000000000000000000000000000AA}
+      TURNSTILE_EXPECTED_HOSTNAME: ${TURNSTILE_EXPECTED_HOSTNAME:-example.com}
+      # Mailpit catches confirmation emails unless real SMTP is set in .env.tunnel.
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-preview}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-preview}
+      MAIL_FROM: ${MAIL_FROM:-programari@empatia.local}
+    volumes:
+      - preview-data:/app/data
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  gate:
+    image: caddy:2-alpine
+    environment:
+      GATE_USER: ${GATE_USER:-preview}
+      GATE_PASSWORD_HASH: ${GATE_PASSWORD_HASH:-}
+    volumes:
+      - ./deploy/preview/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - app
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://gate:8080
+
+volumes:
+  preview-data:

@@ -15,6 +15,7 @@ Empatia Care is a privacy-minimizing clinic booking portal built with React, Nex
 - `npm test` builds Next.js, type-checks TypeScript, and runs the Node.js tests.
 - `npm run dev` starts the local development server.
 - `npm start` runs the compiled Next.js server; build first.
+- `scripts/preview-tunnel.sh up|status|down|reset` runs a password-protected stakeholder preview through a Cloudflare Quick Tunnel (needs Docker).
 
 ## Constraints
 - Treat `PRD.md` as the requirements source of truth; map behavior changes to executable tests by requirement ID.
