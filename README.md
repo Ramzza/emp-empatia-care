@@ -60,11 +60,34 @@ docker compose run --rm --no-deps -v "/path/to/cnp-list.csv:/import/cnps.csv:ro"
 
 This setup is for local trials only. It runs in development mode, which skips Turnstile verification, and its ports bind to `127.0.0.1`.
 
+## Share a preview with stakeholders
+
+To let others try the portal for a limited time, run the production build behind a shared password and publish it through a temporary [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/). It needs no Cloudflare account or open ports, and it runs only while your machine does. Requires Docker with Compose v2 (on Windows, Docker Desktop) and PowerShell: the Windows PowerShell built into Windows, or PowerShell 7 on any system.
+
+From the project folder in PowerShell:
+
+```powershell
+Copy-Item clinic.example.json clinic.json   # once; fill in the real details
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 up       # prints the https://….trycloudflare.com URL and the shared login
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 status   # shows them again
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 down     # stops the preview and keeps its data
+powershell -ExecutionPolicy Bypass -File .\scripts\preview-tunnel.ps1 reset    # stops it and deletes its appointments and CNP hashes
+```
+
+`-ExecutionPolicy Bypass` applies only to that one run; Windows blocks unsigned scripts by default. With PowerShell 7, use `pwsh` instead of `powershell`.
+
+- **Access:** send stakeholders the URL and the shared login (user `preview` and a generated password). Every request needs it. The admin page is at `/admin`; its credentials are in `.env.tunnel`.
+- **Test patients:** sign in at `/admin` and register made-up CNPs. Use only fictional CNPs and email addresses that testers agree to share.
+- **Emails:** confirmation emails are caught by Mailpit at `http://localhost:8025`; forward cancellation links by hand if needed. To deliver real emails, add `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM` for a dedicated sender account to `.env.tunnel` and run `up` again.
+- **Secrets:** `.env.tunnel` (gitignored, and readable only by your user account) holds the generated app secret and passwords and is reused on every start. Delete it to generate new ones.
+- **The URL changes** whenever the tunnel container restarts; run `up` again and share the new URL. Edits to `clinic.json` also take effect after `up`.
+- **Limits:** the preview uses Cloudflare's always-pass Turnstile test keys, because a real widget cannot be registered for a changing hostname. The password gate replaces that bot protection. Quick Tunnels are meant for testing and have no uptime guarantee.
+
 ## Production
 
 Set `NODE_ENV=production`, a unique `APP_SECRET` of at least 32 random bytes, an HTTPS `PUBLIC_ORIGIN`, valid administrator credentials, all SMTP settings, and Cloudflare `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, and `TURNSTILE_EXPECTED_HOSTNAME`. Provide a valid `clinic.json` (or set `CLINIC_CONFIG_PATH`); the server refuses to start without one. Set `DATABASE_PATH` to a persistent private location; `faq.json` is written to the same directory.
 
-SQLite is intended for one app instance with durable local storage, not horizontally scaled replicas. Configure edge-level rate limits at the trusted reverse proxy. The first startup against an old database schema, including the former fixed doctor-ID schema, removes its appointments and CNP hashes.
+SQLite is intended for one app instance with durable local storage, not horizontally scaled replicas. Configure edge-level rate limits at the trusted reverse proxy. Rate limits identify clients by `X-Real-IP`, so the reverse proxy must always overwrite that header with the real client IP; otherwise clients can forge it. The first startup against an old database schema, including the former fixed doctor-ID schema, removes its appointments and CNP hashes.
 
 ## Security and tests
 

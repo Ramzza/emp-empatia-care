@@ -33,4 +33,6 @@ Doctor names, roles, IDs, the default clinician, and the clinic's address and ph
 
 Production requires an HTTPS `PUBLIC_ORIGIN`, `APP_SECRET`, administrator credentials, SMTP configuration, a valid clinic configuration file, and server-verified Cloudflare Turnstile. Do not log CNPs, CNP hashes, email addresses, appointment IDs, passwords, session cookies, Turnstile tokens, or appointment details.
 
+For stakeholder testing, the PowerShell script `scripts/preview-tunnel.ps1` runs the `production` Docker target from `compose.tunnel.yaml` behind a Caddy password gate (`deploy/preview/Caddyfile`) published through a temporary Cloudflare Quick Tunnel; Caddy sets `X-Real-IP` from Cloudflare's `CF-Connecting-IP`, and Mailpit catches emails by default.
+
 Run `npm test` to build, type-check, and execute the requirement-mapped tests, including an HTTP smoke test against the production Next.js server.
