@@ -24,7 +24,7 @@ export function AppointmentList() {
 
   return (
     <section className="mt-8 rounded border border-ink/10 bg-white p-6">
-      <div className="flex items-center justify-between"><div><p className="text-[9px] font-bold tracking-widest text-muted">AGENDA CABINETULUI</p><h2 className="mt-2 text-xl font-semibold">Programări active</h2></div><span className="grid size-9 place-items-center rounded-full bg-[#edf2e9] text-xs text-clinic">{appointments.length}</span></div>
+      <div className="flex items-center justify-between"><div><p className="text-[9px] font-bold tracking-widest text-muted">AGENDA CABINETULUI</p><h2 className="mt-2 text-xl font-semibold">Programări active</h2></div><span className="grid size-9 place-items-center rounded-full bg-tint text-xs text-clinic">{appointments.length}</span></div>
       <p aria-live="polite" className="mt-5 text-xs text-muted">{message || (appointments.length ? "" : "Nu există programări active.")}</p>
       <div className="divide-y divide-ink/10">
         {appointments.map((appointment) => (

@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f7f8f5;
-  --color-ink: #1c302b;
-  --color-muted: #71817a;
-  --color-clinic: #315e48;
-  --color-clinic-dark: #234b39;
-  --color-leaf: #91a68b;
+  --color-paper: #fbf8f8;
+  --color-ink: #2a1a1c;
+  --color-muted: #857170;
+  --color-clinic: #b3262e;
+  --color-clinic-dark: #8c1c23;
+  --color-accent: #d65b62;
+  --color-tint: #fbeced;
   --font-sans: "Avenir Next", "Segoe UI", Arial, sans-serif;
 }
 

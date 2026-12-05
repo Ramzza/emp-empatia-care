@@ -1,6 +1,6 @@
 import type { ClinicDoctor, ClinicPhone } from "../lib/shared";
 
-const tones = ["bg-[#e9dfd1]", "bg-[#dce8de]"];
+const tones = ["bg-tint", "bg-[#f3e4df]"];
 
 function initials(name: string): string {
   const words = name.replace(/^dr\.?\s+/i, "").split(/\s+/).filter(Boolean);
@@ -10,12 +10,12 @@ function initials(name: string): string {
 export function Team({ doctors, phone }: { doctors: ClinicDoctor[]; phone: ClinicPhone | undefined }) {
   return (
     <section className="px-6 py-20 lg:px-[9vw] lg:py-28" id="echipa">
-      <p className="text-[10px] font-bold tracking-[.17em] text-muted"><span className="text-leaf">02</span> &nbsp; OAMENII DIN SPATELE ÎNGRIJIRII</p>
+      <p className="text-[10px] font-bold tracking-[.17em] text-muted"><span className="text-accent">02</span> &nbsp; OAMENII DIN SPATELE ÎNGRIJIRII</p>
       <div className="mt-9 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <h2 className="text-4xl leading-tight tracking-[-.04em] sm:text-5xl">Profesioniști care<br /><span className="text-leaf">pun omul pe primul loc.</span></h2>
+        <h2 className="text-4xl leading-tight tracking-[-.04em] sm:text-5xl">Profesioniști care<br /><span className="text-accent">pun omul pe primul loc.</span></h2>
         <p className="max-w-xs text-sm leading-6 text-muted">Experiență medicală și o abordare personală, într-un cabinet de familie.</p>
       </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
+      <div className={`mt-10 grid gap-5 ${doctors.length > 1 ? "md:grid-cols-2" : "md:max-w-xl"}`}>
         {doctors.map((doctor, index) => (
           <article key={doctor.id}>
             <div className={`relative grid aspect-[1.18] place-items-center overflow-hidden ${tones[index % tones.length]}`}>

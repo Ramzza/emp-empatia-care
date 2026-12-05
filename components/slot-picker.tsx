@@ -20,7 +20,7 @@ export function SlotPicker({ slots, selected, loading, onSelect }: SlotPickerPro
     content = slots.map((slot) => (
       <button
         aria-pressed={slot === selected}
-        className={`rounded border px-3 py-2 text-xs ${slot === selected ? "border-clinic bg-[#edf2e9]" : "border-ink/10 bg-white"}`}
+        className={`rounded border px-3 py-2 text-xs ${slot === selected ? "border-clinic bg-tint" : "border-ink/10 bg-white"}`}
         key={slot}
         onClick={() => onSelect(slot)}
         type="button"
