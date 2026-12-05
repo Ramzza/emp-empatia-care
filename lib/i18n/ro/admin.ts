@@ -1,0 +1,50 @@
+// Clinic staff pages under /admin.
+export const admin = {
+  eyebrow: "ADMINISTRARE",
+  title: "Programări active",
+  intro: "Autentifică-te pentru a vedea agenda cabinetului.",
+  checking: "Se verifică accesul administratorului…",
+  signedIn: "Autentificat ca administrator",
+  logout: "Ieșire",
+  loggedOut: "Ai ieșit din cont.",
+  login: {
+    title: "Accesul clinicii",
+    username: "Utilizator",
+    password: "Parolă",
+    submit: "Autentificare ↗",
+    submitting: "Se autentifică…",
+    note: "Accesul este rezervat personalului clinicii.",
+    unverified: "Accesul de administrator nu a putut fi verificat.",
+  },
+  schedule: {
+    eyebrow: "AGENDA CABINETULUI",
+    title: "Programări active",
+    loading: "Se încarcă programările…",
+    empty: "Nu există programări active.",
+    duration: "30 min",
+  },
+  patients: {
+    eyebrow: "PACIENȚI AUTORIZAȚI",
+    title: "Înregistrează un CNP",
+    hint: "CNP-ul este hash-uit în browser; doar hash-ul este trimis și stocat. CNP-urile înregistrate nu pot fi consultate.",
+    done: "CNP-ul a fost înregistrat.",
+    submit: "Înregistrează CNP ↗",
+    submitting: "Se înregistrează…",
+  },
+  faq: {
+    eyebrow: "PAGINA PUBLICĂ /faq",
+    title: "Întrebări frecvente",
+    loading: "Se încarcă întrebările…",
+    legend: (number: number) => `Întrebarea ${number}`,
+    question: "Întrebare",
+    answer: "Răspuns",
+    moveUp: "Mută mai sus",
+    remove: "Șterge",
+    add: "+ Adaugă o întrebare",
+    saved: "Întrebările au fost salvate.",
+    save: "Salvează întrebările ↗",
+    saving: "Se salvează…",
+  },
+};
+
+export type AdminMessages = typeof admin;

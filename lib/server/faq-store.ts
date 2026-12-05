@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { ServerErrorKey } from "../i18n/server-messages";
+import { faqLimits } from "../shared";
 import type { FaqEntry } from "../shared";
 import { databasePath } from "./database";
 import { defaultFaqs } from "./faq-defaults";
 
-export const faqLimits = { entries: 30, question: 200, answer: 1500 };
+type FaqError = Extract<ServerErrorKey, `faq${string}`>;
 
 // FAQ content is public clinic text, not patient data, so it lives in a JSON
 // file beside the database instead of SQLite (which holds only patient tables).
@@ -12,23 +14,23 @@ export function faqPath(): string {
   return join(dirname(databasePath()), "faq.json");
 }
 
-function parseEntry(item: unknown): FaqEntry | string {
+function parseEntry(item: unknown): FaqEntry | FaqError {
   const fields = typeof item === "object" && item !== null ? item as Record<string, unknown> : {};
   const question = typeof fields.question === "string" ? fields.question.trim() : "";
   const answer = typeof fields.answer === "string" ? fields.answer.trim() : "";
-  let result: FaqEntry | string = { question, answer };
+  let result: FaqEntry | FaqError = { question, answer };
   if (Object.keys(fields).sort().join(",") !== "answer,question" || !question || !answer) {
-    result = "Fiecare întrebare are nevoie de text și de răspuns.";
+    result = "faqIncomplete";
   } else if (question.length > faqLimits.question || answer.length > faqLimits.answer) {
-    result = `Întrebarea poate avea cel mult ${faqLimits.question} caractere, iar răspunsul ${faqLimits.answer}.`;
+    result = "faqTooLong";
   }
   return result;
 }
 
-export function parseFaqs(value: unknown): FaqEntry[] | string {
-  let result: FaqEntry[] | string;
-  if (!Array.isArray(value)) result = "Lista de întrebări nu este validă.";
-  else if (value.length > faqLimits.entries) result = `Sunt permise cel mult ${faqLimits.entries} întrebări.`;
+export function parseFaqs(value: unknown): FaqEntry[] | FaqError {
+  let result: FaqEntry[] | FaqError;
+  if (!Array.isArray(value)) result = "faqInvalid";
+  else if (value.length > faqLimits.entries) result = "faqTooMany";
   else {
     const entries = value.map(parseEntry);
     const error = entries.find((entry) => typeof entry === "string");
@@ -38,7 +40,7 @@ export function parseFaqs(value: unknown): FaqEntry[] | string {
 }
 
 export function readFaqs(): FaqEntry[] {
-  let parsed: FaqEntry[] | string = defaultFaqs;
+  let parsed: FaqEntry[] | FaqError | "unreadable" = defaultFaqs;
   try {
     parsed = parseFaqs(JSON.parse(readFileSync(faqPath(), "utf8")));
   } catch (error) {

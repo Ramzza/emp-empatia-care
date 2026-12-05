@@ -1,25 +1,25 @@
-import { json } from "./http";
+import { apiError } from "./i18n";
 import type { BookingInput, JsonObject } from "./types";
 
 const bookingFields = new Set(["cnpHash", "email", "doctorId", "startsAt", "turnstileToken", "website"]);
 
 export type BookingValidation = { input: BookingInput } | { response: Response };
 
-export function validateBookingBody(body: JsonObject): BookingValidation {
+export function validateBookingBody(body: JsonObject, request: Request): BookingValidation {
   let result: BookingValidation;
   if ("cnp" in body) {
-    result = { response: json(400, { error: "Send only the hashed CNP." }) };
+    result = { response: apiError(request, 400, "hashedCnpOnly") };
   } else if (Object.keys(body).some((key) => !bookingFields.has(key))) {
-    result = { response: json(400, { error: "The booking contains unsupported fields." }) };
+    result = { response: apiError(request, 400, "unsupportedFields") };
   } else if (typeof body.website === "string" && body.website.length > 0) {
-    result = { response: json(403, { error: "Request could not be verified." }) };
+    result = { response: apiError(request, 403, "notVerified") };
   } else if (typeof body.cnpHash !== "string" || !/^[0-9a-f]{64}$/.test(body.cnpHash)) {
-    result = { response: json(400, { error: "Enter a valid CNP." }) };
+    result = { response: apiError(request, 400, "invalidCnp") };
   } else if (typeof body.email !== "string" || body.email.trim().length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
-    result = { response: json(400, { error: "Enter a valid email address." }) };
+    result = { response: apiError(request, 400, "invalidEmail") };
   } else if (typeof body.doctorId !== "string" || typeof body.startsAt !== "string") {
-    result = { response: json(400, { error: "Choose a valid appointment time." }) };
+    result = { response: apiError(request, 400, "invalidTime") };
   } else {
     result = { input: {
       cnpHash: body.cnpHash,

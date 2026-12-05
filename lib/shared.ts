@@ -1,10 +1,14 @@
+import type { LocalizedText } from "./i18n/locales";
+
+export const faqLimits = { entries: 30, question: 200, answer: 1500 };
+
 export interface Doctor {
   id: string;
   name: string;
 }
 
 export interface ClinicDoctor extends Doctor {
-  role: string;
+  role: LocalizedText;
 }
 
 export interface ClinicPhone {

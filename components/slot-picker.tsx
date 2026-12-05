@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { clinicTime } from "../lib/format";
+import { useLocale, useMessages } from "../lib/client/i18n";
 
 interface SlotPickerProps {
   slots: string[];
@@ -11,11 +12,13 @@ interface SlotPickerProps {
 }
 
 export function SlotPicker({ slots, selected, loading, onSelect }: SlotPickerProps) {
+  const locale = useLocale();
+  const t = useMessages().portal.book;
   let content: ReactNode;
   if (loading) {
-    content = <span className="text-xs text-muted">Se verifică orele disponibile…</span>;
+    content = <span className="text-xs text-muted">{t.slotsLoading}</span>;
   } else if (slots.length === 0) {
-    content = <span className="text-xs text-muted">Nu sunt ore disponibile în această zi. Încearcă altă dată.</span>;
+    content = <span className="text-xs text-muted">{t.slotsEmpty}</span>;
   } else {
     content = slots.map((slot) => (
       <button
@@ -24,7 +27,7 @@ export function SlotPicker({ slots, selected, loading, onSelect }: SlotPickerPro
         key={slot}
         onClick={() => onSelect(slot)}
         type="button"
-      >{clinicTime(slot)}</button>
+      >{clinicTime(slot, locale)}</button>
     ));
   }
   return <div className="flex min-h-9 flex-wrap gap-2">{content}</div>;
