@@ -1,4 +1,5 @@
 import { parseFaqs, readFaqs, writeFaqs } from "./faq-store";
+import { apiError } from "./i18n";
 import { json, readJson } from "./http";
 import { adminSessionFor } from "./security/admin-session";
 import { rateLimit } from "./security/rate-limit";
@@ -13,19 +14,19 @@ export async function putFaqs(request: Request): Promise<Response> {
   const session = adminSessionFor(request);
   let response: Response;
   if (!session) {
-    response = json(401, { error: "Administrator access is required." });
+    response = apiError(request, 401, "adminRequired");
   } else if (!validateWrite(request, session.csrfToken)) {
-    response = json(403, { error: "Request could not be verified." });
+    response = apiError(request, 403, "notVerified");
   } else if (!rateLimit(request, "faq-update", 60, 60 * 60 * 1000)) {
-    response = json(429, { error: "Too many attempts. Please try again later." });
+    response = apiError(request, 429, "tooManyAttempts");
   } else {
     const body = await readJson(request, 262_144);
     const keys = Object.keys(body);
     const faqs = parseFaqs(body.faqs);
     if (keys.length !== 1 || keys[0] !== "faqs") {
-      response = json(400, { error: "The request contains unsupported fields." });
+      response = apiError(request, 400, "unsupportedFields");
     } else if (typeof faqs === "string") {
-      response = json(400, { error: faqs });
+      response = apiError(request, 400, faqs);
     } else {
       writeFaqs(faqs);
       response = json(200, { faqs });

@@ -1,5 +1,4 @@
 import { connection } from "next/server";
-import { AppointmentCallout } from "../components/appointment-callout";
 import { Contact } from "../components/contact";
 import { Hero } from "../components/hero";
 import { SiteFooter } from "../components/site-footer";
@@ -20,7 +19,6 @@ export default async function HomePage() {
         <Hero />
         <Specialties />
         <Team doctors={doctors} phone={phone} />
-        <AppointmentCallout />
         <Contact contact={contact} />
       </main>
       <SiteFooter />

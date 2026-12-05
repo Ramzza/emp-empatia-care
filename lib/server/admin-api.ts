@@ -2,6 +2,7 @@ import { clinicConfig } from "./clinic-config";
 import { newSession } from "./config";
 import { getDatabase } from "./database";
 import { verifyAdminCredentials } from "./admin-auth";
+import { apiError, requestMessages } from "./i18n";
 import { json, readJson } from "./http";
 import { adminSessionFor, expiredSessionCookie, sessionCookie } from "./security/admin-session";
 import { rateLimit } from "./security/rate-limit";
@@ -18,15 +19,15 @@ export function getAdminSession(request: Request): Response {
 export async function loginAdmin(request: Request): Promise<Response> {
   let response: Response;
   if (!validateWrite(request)) {
-    response = json(403, { error: "Request origin is not allowed." });
+    response = apiError(request, 403, "originNotAllowed");
   } else if (!rateLimit(request, "admin-login", 8, 15 * 60 * 1000)) {
-    response = json(429, { error: "Too many attempts. Please try again later." });
+    response = apiError(request, 429, "tooManyAttempts");
   } else {
     const body = await readJson(request);
     const username = typeof body.username === "string" ? body.username.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!verifyAdminCredentials(username, password)) {
-      response = json(401, { error: "Utilizator sau parolă incorectă." });
+      response = apiError(request, 401, "badCredentials");
     } else {
       response = json(200, { admin: true }, { "Set-Cookie": sessionCookie(newSession()) });
     }
@@ -38,9 +39,9 @@ export function logoutAdmin(request: Request): Response {
   const session = adminSessionFor(request);
   let response: Response;
   if (!session) {
-    response = json(401, { error: "Administrator access is required." });
+    response = apiError(request, 401, "adminRequired");
   } else if (!validateWrite(request, session.csrfToken)) {
-    response = json(403, { error: "Request could not be verified." });
+    response = apiError(request, 403, "notVerified");
   } else {
     response = json(200, { ok: true }, { "Set-Cookie": expiredSessionCookie() });
   }
@@ -51,10 +52,11 @@ export function getAdminAppointments(request: Request): Response {
   const session = adminSessionFor(request);
   let response: Response;
   if (!session) {
-    response = json(401, { error: "Administrator access is required." });
+    response = apiError(request, 401, "adminRequired");
   } else {
     const now = new Date().toISOString();
     completeExpiredAppointments(now);
+    const unknownDoctor = requestMessages(request).unknownDoctor;
     const rows = getDatabase().prepare(`
       SELECT id, doctor_id, starts_at, ends_at, status
       FROM appointments
@@ -66,7 +68,7 @@ export function getAdminAppointments(request: Request): Response {
       // A doctor removed from clinic.json must not hide their remaining appointments.
       return {
         id: row.id, startsAt: row.starts_at, endsAt: row.ends_at,
-        status: row.status, doctorName: doctor?.name || "Medic necunoscut",
+        status: row.status, doctorName: doctor?.name || unknownDoctor,
       };
     });
     response = json(200, { appointments });

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { api } from "./api";
+import { api, errorText } from "./api";
+import { useMessages } from "./i18n";
 import { hashCnp } from "../cnp";
 import type { Doctor } from "../shared";
 
@@ -21,6 +22,7 @@ export function useBooking() {
   const [loading, setLoading] = useState(true);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const t = useMessages().portal;
 
   useEffect(() => {
     let active = true;
@@ -35,7 +37,7 @@ export function useBooking() {
         setSiteKey(config.turnstileSiteKey);
       }
     }).catch((error: unknown) => {
-      if (active) setMessage(error instanceof Error ? error.message : "A apărut o eroare.");
+      if (active) setMessage(errorText(error, t.error));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -49,7 +51,7 @@ export function useBooking() {
       void api<{ slots: string[] }>(`/api/availability?${query}`).then((result) => {
         if (active) setSlots(result.slots);
       }).catch((error: unknown) => {
-        if (active) setMessage(error instanceof Error ? error.message : "A apărut o eroare.");
+        if (active) setMessage(errorText(error, t.error));
       }).finally(() => { if (active) setSlotsLoading(false); });
     } else {
       setSlots([]);
@@ -62,7 +64,7 @@ export function useBooking() {
     event.preventDefault();
     const form = event.currentTarget;
     setMessage("");
-    if (!selectedSlot) setMessage("Alege mai întâi un interval disponibil.");
+    if (!selectedSlot) setMessage(t.book.chooseSlot);
     else {
       setSubmitting(true);
       try {
@@ -72,12 +74,12 @@ export function useBooking() {
           method: "POST",
           body: JSON.stringify({ cnpHash, email, doctorId, startsAt: selectedSlot, turnstileToken, website }),
         });
-        setMessage("Programarea este confirmată. Verifică e-mailul pentru detalii și anulare.");
+        setMessage(t.book.confirmed);
         setCnp("");
         setEmail("");
         setSelectedSlot("");
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "A apărut o eroare. Încearcă din nou.");
+        setMessage(errorText(error, t.error));
       } finally {
         setTurnstileToken("");
         setResetWidget((value) => value + 1);

@@ -1,8 +1,10 @@
+import type { ServerErrorKey } from "../i18n/server-messages";
 import type { JsonObject } from "./types";
 
+// Carries a message key; errorResponse() translates it for the request's language.
 export class HttpError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
+  constructor(readonly key: ServerErrorKey, readonly status: number) {
+    super(key);
   }
 }
 
@@ -14,7 +16,7 @@ export function json(status: number, data: unknown, extraHeaders?: HeadersInit):
   return new Response(JSON.stringify(data), { status, headers });
 }
 
-export async function readJson(request: Request, maxBytes = 16_384): Promise<JsonObject> {
+export async function readText(request: Request, maxBytes: number): Promise<string> {
   const chunks: Uint8Array[] = [];
   let size = 0;
   if (request.body) {
@@ -27,21 +29,25 @@ export async function readJson(request: Request, maxBytes = 16_384): Promise<Jso
         size += part.value.byteLength;
         if (size > maxBytes) {
           await reader.cancel();
-          throw new HttpError("Request body too large.", 413);
+          throw new HttpError("bodyTooLarge", 413);
         }
         chunks.push(part.value);
       }
     }
   }
-  const text = Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+export async function readJson(request: Request, maxBytes = 16_384): Promise<JsonObject> {
+  const text = await readText(request, maxBytes);
   let value: unknown;
   try {
     value = JSON.parse(text || "{}");
   } catch {
-    throw new HttpError("Invalid JSON request.", 400);
+    throw new HttpError("invalidJson", 400);
   }
   if (!isJsonObject(value)) {
-    throw new HttpError("Invalid JSON request.", 400);
+    throw new HttpError("invalidJson", 400);
   }
   return value;
 }
