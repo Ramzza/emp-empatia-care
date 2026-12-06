@@ -9,7 +9,7 @@ A privacy-minimizing clinic website and booking portal for Empatia Medical Centr
 - SQLite stores only CNP hashes in `authorized_patients` and booking data in `appointments`; email is used only for confirmation and cancellation delivery.
 - Confirmation is required before a booking becomes active. The email contains an opaque appointment ID and cancellation link.
 - Clinic administrators sign in with environment-configured credentials and can view future active appointments and register individual CNPs. Registration is write-only: the browser hashes the CNP, and no endpoint lists or checks registered hashes.
-- Administrators edit the public health FAQ at `/faq` from the admin page. FAQ text is stored in `faq.json` next to the SQLite database; until the first save, built-in default questions are shown, which the clinic's doctors should review.
+- Administrators edit the public health FAQ at `/faq` from the admin page, writing each question and answer in Romanian, English, and Hungarian; visitors see the language they chose. FAQ text is stored in `faq.json` next to the SQLite database; until the first save, built-in default questions are shown, which the clinic's doctors should review.
 - Appointment slots are 30 minutes, weekdays from 09:00 to 17:00 Europe/Bucharest time. A CNP can have one active booking.
 
 **SHA-256 is pseudonymization, not anonymization.** CNPs have a constrained format and hashes may be vulnerable to guessing. Protect the SQLite file and backups, restrict access to the source CSV, and do not commit patient data.

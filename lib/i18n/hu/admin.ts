@@ -35,6 +35,7 @@ export const admin: AdminMessages = {
   faq: {
     eyebrow: "NYILVÁNOS OLDAL /faq",
     title: "Gyakori kérdések",
+    languages: "Minden kérdést és választ írjon meg románul, angolul és magyarul; a nyilvános oldal a látogató által választott nyelven jeleníti meg.",
     loading: "Kérdések betöltése…",
     legend: (number: number) => `${number}. kérdés`,
     question: "Kérdés",

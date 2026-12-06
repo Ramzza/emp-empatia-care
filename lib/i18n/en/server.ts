@@ -26,7 +26,7 @@ export const server: ServerMessages = {
     invalidLocale: "Unsupported language.",
     faqInvalid: "The list of questions is not valid.",
     faqTooMany: `At most ${faqLimits.entries} questions are allowed.`,
-    faqIncomplete: "Every question needs text and an answer.",
+    faqIncomplete: "Every question needs text and an answer in Romanian, English, and Hungarian.",
     faqTooLong: `A question may have at most ${faqLimits.question} characters and an answer ${faqLimits.answer}.`,
     bodyTooLarge: "Request body too large.",
     invalidJson: "Invalid JSON request.",
