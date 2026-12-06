@@ -35,6 +35,7 @@ export const admin: AdminMessages = {
   faq: {
     eyebrow: "PUBLIC PAGE /faq",
     title: "Frequently asked questions",
+    languages: "Write every question and answer in Romanian, English, and Hungarian; the public page shows the visitor's chosen language.",
     loading: "Loading questions…",
     legend: (number: number) => `Question ${number}`,
     question: "Question",

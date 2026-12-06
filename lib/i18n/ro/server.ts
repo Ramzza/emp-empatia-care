@@ -26,7 +26,7 @@ export const server = {
     invalidLocale: "Limbă neacceptată.",
     faqInvalid: "Lista de întrebări nu este validă.",
     faqTooMany: `Sunt permise cel mult ${faqLimits.entries} întrebări.`,
-    faqIncomplete: "Fiecare întrebare are nevoie de text și de răspuns.",
+    faqIncomplete: "Fiecare întrebare are nevoie de text și de răspuns în română, engleză și maghiară.",
     faqTooLong: `Întrebarea poate avea cel mult ${faqLimits.question} caractere, iar răspunsul ${faqLimits.answer}.`,
     bodyTooLarge: "Cererea este prea mare.",
     invalidJson: "Cererea JSON nu este validă.",

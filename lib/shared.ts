@@ -28,9 +28,10 @@ export interface ClinicConfig {
   contact: ClinicContact;
 }
 
+// Every FAQ question and answer is written in each supported language.
 export interface FaqEntry {
-  question: string;
-  answer: string;
+  question: LocalizedText;
+  answer: LocalizedText;
 }
 
 export interface Appointment {

@@ -6,6 +6,7 @@ const { handleApiRequest } = await import("../lib/server/api");
 const { parseClinicConfig } = await import("../lib/server/clinic-validation");
 const { messages } = await import("../lib/i18n/messages");
 const { serverMessages } = await import("../lib/i18n/server-messages");
+const { defaultFaqs } = await import("../lib/server/faq-defaults");
 
 function formPost(body: string, origin = "http://localhost"): Promise<Response> {
   return handleApiRequest(new Request("http://localhost/api/locale", {
@@ -73,6 +74,20 @@ test("PRD-011: every page and server text exists in Romanian, English, and Hunga
   assert.deepEqual(shape(serverMessages.hu, "server"), shape(serverMessages.ro, "server"));
   assert.notEqual(messages.en.site.hero.intro, messages.ro.site.hero.intro);
   assert.notEqual(messages.hu.site.hero.intro, messages.ro.site.hero.intro);
+});
+
+test("PRD-011: the built-in FAQ is written in Romanian, English, and Hungarian", async () => {
+  const [ro, en, hu] = [(await import("../lib/i18n/ro/faq")).faq, (await import("../lib/i18n/en/faq")).faq, (await import("../lib/i18n/hu/faq")).faq];
+  assert.equal(en.length, ro.length);
+  assert.equal(hu.length, ro.length);
+  assert.ok(defaultFaqs.length > 0);
+  for (const faq of defaultFaqs) {
+    for (const field of [faq.question, faq.answer]) {
+      assert.ok(field.ro.trim() && field.en.trim() && field.hu.trim());
+      assert.notEqual(field.en, field.ro);
+      assert.notEqual(field.hu, field.ro);
+    }
+  }
 });
 
 test("PRD-011: doctor roles may be translated in the clinic configuration", () => {

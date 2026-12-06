@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { api } from "../lib/client/api";
 import { useLocale, useMessages } from "../lib/client/i18n";
 import { localeNames, locales } from "../lib/i18n/locales";
+import { Flag } from "./flag";
 
 // Without JavaScript the form posts and is redirected back. With it, the choice is
 // saved in the background and the page re-renders in place, keeping typed form input.
@@ -42,14 +43,14 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
           <button
             aria-label={localeNames[code]}
             aria-pressed={code === locale}
-            className={`min-h-8 min-w-8 rounded px-1.5 ${code === locale ? "bg-tint text-clinic" : "text-muted hover:text-ink"}`}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded px-2 ${code === locale ? "bg-tint text-clinic" : "text-muted hover:text-ink"}`}
             key={code}
             lang={code}
             name="lang"
             title={localeNames[code]}
             type="submit"
             value={code}
-          >{code.toUpperCase()}</button>
+          ><Flag locale={code} />{code.toUpperCase()}</button>
         ))}
       </div>
     </form>

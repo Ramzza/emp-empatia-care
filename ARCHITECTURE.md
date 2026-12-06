@@ -9,7 +9,7 @@ Empatia Care is a Next.js App Router application. React renders the clinic site 
 - `lib/server/` contains API behavior, request security, appointment rules, mail delivery, CSV hashing, and lazy SQLite initialization.
 - `lib/client/` contains browser-safe API helpers; `lib/cnp.ts` hashes CNPs with Web Crypto before a booking request.
 - `scripts/import-cnps.ts` reads an authorized CSV and calls the importer, which stores only hashes.
-- `lib/i18n/` holds the Romanian, English, and Hungarian text: `ro/` defines the keys and `en/` and `hu/` are type-checked against it. `site`, `portal`, and `admin` cover pages; `server` covers API errors and the confirmation email and is imported only by server code.
+- `lib/i18n/` holds the Romanian, English, and Hungarian text: `ro/` defines the keys and `en/` and `hu/` are type-checked against it. `site`, `portal`, and `admin` cover pages; `server` covers API errors and the confirmation email and is imported only by server code. `faq` holds the built-in FAQ, imported only by server code.
 - `proxy.ts` applies a per-request nonce-based CSP and common security headers. `instrumentation.ts` validates required production configuration at server startup.
 
 Keep each source file to at most 100 non-import lines. The `PRD-006` test enforces the React/Next.js/TypeScript/Tailwind stack and this limit.
@@ -22,7 +22,7 @@ The confirmation email contains an opaque 256-bit appointment ID and a cancellat
 
 Administrators authenticate with environment-configured credentials. A signed, HTTP-only cookie stores only a short-lived session and CSRF token; SQLite stores no accounts or sessions. Admin responses include future active appointments without CNP hashes or email addresses. `POST /api/admin/patients` (admin session, same-origin, CSRF, rate-limited) inserts one browser-computed CNP hash and returns the same response whether or not it already existed; there is no read, check, or delete endpoint for registered hashes.
 
-The public FAQ is served by `GET /api/faq` and rendered on `/faq` at request time. `PUT /api/admin/faq` (admin session, same-origin, CSRF, rate-limited) replaces the whole list. FAQ entries are public clinic text, so `lib/server/faq-store.ts` keeps them in `faq.json` in the same directory as the SQLite database (written atomically) rather than in SQLite; built-in defaults are shown until the first save.
+The public FAQ is served by `GET /api/faq` and rendered on `/faq` at request time. `PUT /api/admin/faq` (admin session, same-origin, CSRF, rate-limited) replaces the whole list. FAQ entries are public clinic text, so `lib/server/faq-store.ts` keeps them in `faq.json` in the same directory as the SQLite database (written atomically) rather than in SQLite; built-in defaults (`lib/i18n/<locale>/faq.ts`) are shown until the first save. Each question and answer is stored as `{ "ro", "en", "hu" }` and `/faq` shows the visitor's language; a legacy single-text entry is read as the same text in every language.
 
 SQLite contains exactly `authorized_patients` (CNP hashes only) and `appointments`. Partial unique indexes prevent concurrent active bookings for a patient or clinician/time. Legacy schemas are dropped and vacuumed during database initialization.
 
@@ -30,7 +30,7 @@ Doctor names, roles, IDs, the default clinician, and the clinic's address and ph
 
 ## Languages
 
-The visitor's language lives only in the `empatia_lang` cookie; Romanian is the default and `Accept-Language` is ignored. `components/language-switcher.tsx` posts the choice to `POST /api/locale` (same-origin, handled in `lib/server/locale-api.ts`). Without JavaScript the form post is answered with a 303 back to the same-site path it came from; with JavaScript it posts JSON and calls `router.refresh()`, so client form state survives. Server components read the cookie through `lib/server/page-locale.ts` (`cookies()`), and the root layout passes the locale to `lib/client/i18n.tsx`, whose `useMessages()` serves client components. API handlers translate errors with `apiError(request, status, key)` from `lib/server/i18n.ts`, and the confirmation email is written in the booking request's language. URLs carry no language, so links in emails already sent keep working, and search engines index the Romanian pages only.
+The visitor's language lives only in the `empatia_lang` cookie; Romanian is the default and `Accept-Language` is ignored. `components/language-switcher.tsx` (each button shows an inline SVG flag from `components/flag.tsx`, since emoji flags render as letters on Windows) posts the choice to `POST /api/locale` (same-origin, handled in `lib/server/locale-api.ts`). Without JavaScript the form post is answered with a 303 back to the same-site path it came from; with JavaScript it posts JSON and calls `router.refresh()`, so client form state survives. Server components read the cookie through `lib/server/page-locale.ts` (`cookies()`), and the root layout passes the locale to `lib/client/i18n.tsx`, whose `useMessages()` serves client components. API handlers translate errors with `apiError(request, status, key)` from `lib/server/i18n.ts`, and the confirmation email is written in the booking request's language. URLs carry no language, so links in emails already sent keep working, and search engines index the Romanian pages only.
 
 ## Runtime and boundaries
 

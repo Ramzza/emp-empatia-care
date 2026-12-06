@@ -46,6 +46,9 @@ test("PRD-011: pages render in the visitor's chosen language, Romanian by defaul
     const html = await page(path);
     assert.match(html, /<html lang="ro"/, path);
     assert.match(html, /<form[^>]*action="\/api\/locale"[\s\S]*value="ro"[\s\S]*value="en"[\s\S]*value="hu"/, path);
+    for (const code of ["ro", "en", "hu"]) {
+      assert.match(html, new RegExp(`value="${code}"[^>]*><span aria-hidden="true"[^>]*data-flag="${code}"[^>]*><svg`), `${path} ${code} flag`);
+    }
   }
   const ro = await page("/");
   assert.match(ro, /Grija începe[\s\S]*Medic de medicina muncii/);
@@ -57,6 +60,8 @@ test("PRD-011: pages render in the visitor's chosen language, Romanian by defaul
   assert.match(hu, /<html lang="hu"/);
   assert.match(hu, /A gondoskodás[\s\S]*MAROSVÁSÁRHELY[\s\S]*Medic de medicina muncii/);
   assert.match(await page("/book", "en"), /Confirm appointment/);
-  assert.match(await page("/faq", "hu"), /Gyakori kérdések/);
+  assert.match(await page("/faq", "hu"), /Gyakori kérdések[\s\S]*Mikor hívjam a 112-t/);
+  assert.match(await page("/faq", "en"), /Answers for your health[\s\S]*When should I call 112 instead/);
+  assert.doesNotMatch(await page("/faq", "en"), /Când ar trebui să sun la 112/);
   assert.match(await page("/", "xx"), /<html lang="ro"[\s\S]*Grija începe/);
 });

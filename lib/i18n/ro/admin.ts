@@ -34,6 +34,7 @@ export const admin = {
   faq: {
     eyebrow: "PAGINA PUBLICĂ /faq",
     title: "Întrebări frecvente",
+    languages: "Scrie fiecare întrebare și răspuns în română, engleză și maghiară; pagina publică îl afișează în limba aleasă de vizitator.",
     loading: "Se încarcă întrebările…",
     legend: (number: number) => `Întrebarea ${number}`,
     question: "Întrebare",

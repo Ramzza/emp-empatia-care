@@ -20,7 +20,8 @@ export async function putFaqs(request: Request): Promise<Response> {
   } else if (!rateLimit(request, "faq-update", 60, 60 * 60 * 1000)) {
     response = apiError(request, 429, "tooManyAttempts");
   } else {
-    const body = await readJson(request, 262_144);
+    // Up to 30 entries in three languages of 1,700 characters each, at up to 3 bytes per character.
+    const body = await readJson(request, 524_288);
     const keys = Object.keys(body);
     const faqs = parseFaqs(body.faqs);
     if (keys.length !== 1 || keys[0] !== "faqs") {

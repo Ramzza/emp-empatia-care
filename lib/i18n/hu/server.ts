@@ -26,7 +26,7 @@ export const server: ServerMessages = {
     invalidLocale: "Nem támogatott nyelv.",
     faqInvalid: "A kérdéslista érvénytelen.",
     faqTooMany: `Legfeljebb ${faqLimits.entries} kérdés adható meg.`,
-    faqIncomplete: "Minden kérdéshez szöveg és válasz szükséges.",
+    faqIncomplete: "Minden kérdéshez szöveg és válasz szükséges románul, angolul és magyarul.",
     faqTooLong: `A kérdés legfeljebb ${faqLimits.question}, a válasz legfeljebb ${faqLimits.answer} karakter lehet.`,
     bodyTooLarge: "A kérés túl nagy.",
     invalidJson: "Érvénytelen JSON-kérés.",
