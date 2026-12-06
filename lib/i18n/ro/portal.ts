@@ -1,0 +1,52 @@
+// Portal pages (booking, FAQ, cancellation), page titles, and shared controls.
+export const portal = {
+  back: "Înapoi la pagina clinicii",
+  languageLabel: "Limba",
+  error: "A apărut o eroare. Încearcă din nou.",
+  meta: {
+    title: "Empatia — grijă care te ascultă",
+    description: "Centrul Medical Empatia — medicină de familie și medicina muncii în Târgu Mureș.",
+    book: "Programare online — Empatia",
+    faq: "Întrebări frecvente — Empatia",
+    admin: "Administrare — Empatia",
+    cancel: "Anulare programare — Empatia",
+  },
+  book: {
+    eyebrow: "PROGRAMARE ONLINE",
+    title: "Alege programarea.",
+    intro: "Introdu datele și intervalul preferat. Fără cont și fără informații medicale.",
+    formTitle: "Alege un moment.",
+    formIntro: "Programările sunt disponibile pacienților înregistrați.",
+    cnp: "CNP",
+    cnpHint: "CNP-ul este hash-uit în browser și nu este trimis sau stocat în forma originală.",
+    email: "Adresă de e-mail",
+    emailHint: "Folosită pentru confirmare și anulare; nu este păstrată în baza de date.",
+    doctor: "Medicul tău",
+    date: "Ziua",
+    slots: "Ore disponibile",
+    slotsLoading: "Se verifică orele disponibile…",
+    slotsEmpty: "Nu sunt ore disponibile în această zi. Încearcă altă dată.",
+    submit: "Confirmă programarea ↗",
+    submitting: "Se trimite…",
+    noMedical: "Nu include informații medicale în această programare.",
+    chooseSlot: "Alege mai întâi un interval disponibil.",
+    confirmed: "Programarea este confirmată. Verifică e-mailul pentru detalii și anulare.",
+    securityUnavailable: "Verificarea de securitate nu este disponibilă.",
+  },
+  faq: {
+    eyebrow: "ÎNTREBĂRI FRECVENTE",
+    title: "Răspunsuri pentru sănătatea ta.",
+    intro: "Informații generale, care nu înlocuiesc consultația medicală. În caz de urgență, sună la 112.",
+    empty: "Nu există încă întrebări publicate.",
+  },
+  cancel: {
+    eyebrow: "GESTIONAREA PROGRAMĂRII",
+    title: "Anulezi programarea?",
+    intro: "Confirmă anularea programării asociate acestui ID.",
+    done: "Programarea a fost anulată.",
+    submit: "Anulează programarea",
+    submitting: "Se anulează…",
+  },
+};
+
+export type PortalMessages = typeof portal;

@@ -8,6 +8,7 @@ Empatia Care is a privacy-minimizing clinic booking portal built with React, Nex
 - Keep user-visible routes under `app/`, reusable UI under `components/`, and server-only behavior under `lib/server/`.
 - Keep each source file to at most 100 non-import lines. Add shadcn/ui only when needed.
 - Keep SQLite limited to appointments and the CNP-hash allow-list; administrator credentials come from environment configuration. Public FAQ content lives in `faq.json` beside the database.
+- User-visible text lives in `lib/i18n/` (Romanian is the default; English and Hungarian are required too): add each new string to `ro/`, `en/`, and `hu/`, and return API errors with `apiError(request, status, key)`.
 - Doctor names and clinic contact details come from the gitignored `clinic.json` (`CLINIC_CONFIG_PATH`); never hardcode them in source, tests, or docs, and keep `clinic.example.json` fictional.
 
 ## Scripts

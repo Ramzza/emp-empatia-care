@@ -9,6 +9,7 @@ Empatia Care is a Next.js App Router application. React renders the clinic site 
 - `lib/server/` contains API behavior, request security, appointment rules, mail delivery, CSV hashing, and lazy SQLite initialization.
 - `lib/client/` contains browser-safe API helpers; `lib/cnp.ts` hashes CNPs with Web Crypto before a booking request.
 - `scripts/import-cnps.ts` reads an authorized CSV and calls the importer, which stores only hashes.
+- `lib/i18n/` holds the Romanian, English, and Hungarian text: `ro/` defines the keys and `en/` and `hu/` are type-checked against it. `site`, `portal`, and `admin` cover pages; `server` covers API errors and the confirmation email and is imported only by server code.
 - `proxy.ts` applies a per-request nonce-based CSP and common security headers. `instrumentation.ts` validates required production configuration at server startup.
 
 Keep each source file to at most 100 non-import lines. The `PRD-006` test enforces the React/Next.js/TypeScript/Tailwind stack and this limit.
@@ -26,6 +27,10 @@ The public FAQ is served by `GET /api/faq` and rendered on `/faq` at request tim
 SQLite contains exactly `authorized_patients` (CNP hashes only) and `appointments`. Partial unique indexes prevent concurrent active bookings for a patient or clinician/time. Legacy schemas are dropped and vacuumed during database initialization.
 
 Doctor names, roles, IDs, the default clinician, and the clinic's address and phone numbers are deployment data: `lib/server/clinic-config.ts` reads them from the gitignored JSON file named by `CLINIC_CONFIG_PATH` (default `clinic.json`), validates them in `lib/server/clinic-validation.ts`, and caches them per process. Development falls back to the placeholder `clinic.example.json`; production refuses to start without a valid file. The home page reads the file at request time, so builds need no clinic data.
+
+## Languages
+
+The visitor's language lives only in the `empatia_lang` cookie; Romanian is the default and `Accept-Language` is ignored. `components/language-switcher.tsx` posts the choice to `POST /api/locale` (same-origin, handled in `lib/server/locale-api.ts`). Without JavaScript the form post is answered with a 303 back to the same-site path it came from; with JavaScript it posts JSON and calls `router.refresh()`, so client form state survives. Server components read the cookie through `lib/server/page-locale.ts` (`cookies()`), and the root layout passes the locale to `lib/client/i18n.tsx`, whose `useMessages()` serves client components. API handlers translate errors with `apiError(request, status, key)` from `lib/server/i18n.ts`, and the confirmation email is written in the booking request's language. URLs carry no language, so links in emails already sent keep working, and search engines index the Romanian pages only.
 
 ## Runtime and boundaries
 

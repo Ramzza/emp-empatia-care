@@ -24,7 +24,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Doctor names, the default clinician, and the clinic's address and phone numbers live in `clinic.json`, which is gitignored. Without it, development shows the placeholders from `clinic.example.json`; copy that file to `clinic.json` and fill in the real details. Set `CLINIC_CONFIG_PATH` to keep the file elsewhere. Doctor IDs may use `a-z`, `0-9`, and `-`; if you change or remove an ID that still has future appointments, the admin schedule lists them as "Medic necunoscut", so keep IDs stable.
+Doctor names, the default clinician, and the clinic's address and phone numbers live in `clinic.json`, which is gitignored. Without it, development shows the placeholders from `clinic.example.json`; copy that file to `clinic.json` and fill in the real details. Set `CLINIC_CONFIG_PATH` to keep the file elsewhere. A doctor's `role` may be one text or translations such as `{ "ro": "Medic de familie", "en": "Family doctor", "hu": "Háziorvos" }`; a missing `en` or `hu` falls back to `ro`. Doctor IDs may use `a-z`, `0-9`, and `-`; if you change or remove an ID that still has future appointments, the admin schedule lists them as "Medic necunoscut", so keep IDs stable.
 
 Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` and configure SMTP using `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM`. For local development, a local SMTP sink such as Mailpit can be used.
 

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { clinicConfig } from "./clinic-config";
 import { appointmentEmail, sendConfirmationEmail } from "./email";
+import { apiError, requestLocale } from "./i18n";
 import { json } from "./http";
 import { availableSlots, completeExpiredAppointments } from "./schedule";
 import { verifyTurnstile } from "./security/turnstile";
@@ -14,34 +15,34 @@ export async function createBooking(input: BookingInput, request: Request): Prom
   let response: Response;
   const doctor = clinicConfig().doctors.find((candidate) => candidate.id === input.doctorId);
   if (!doctor) {
-    response = json(400, { error: "Choose a valid clinician." });
+    response = apiError(request, 400, "invalidClinician");
   } else {
     const now = new Date().toISOString();
     completeExpiredAppointments(now);
     if (!patientIsAuthorized(input.cnpHash)) {
-      response = json(403, { error: "CNP-ul nu este înregistrat la clinică." });
+      response = apiError(request, 403, "cnpNotRegistered");
     } else if (patientHasActiveAppointment(input.cnpHash)) {
-      response = json(409, { error: "Există deja o programare activă pentru acest CNP." });
+      response = apiError(request, 409, "activeAppointment");
     } else if (!(await verifyTurnstile(input.turnstileToken, request))) {
-      response = json(400, { error: "Completează verificarea de securitate și încearcă din nou." });
+      response = apiError(request, 400, "securityCheck");
     } else if (!availableSlots(input.doctorId, input.startsAt.slice(0, 10)).includes(input.startsAt)) {
-      response = json(409, { error: "Ora nu mai este disponibilă. Alege un alt interval." });
+      response = apiError(request, 409, "slotUnavailable");
     } else {
-      response = await reserveAndNotify(input, doctor.name);
+      response = await reserveAndNotify(input, doctor.name, request);
     }
   }
   return response;
 }
 
-async function reserveAndNotify(input: BookingInput, doctorName: string): Promise<Response> {
+async function reserveAndNotify(input: BookingInput, doctorName: string, request: Request): Promise<Response> {
   const id = reserveAppointment(input);
   let response: Response;
   if (!id) {
-    response = json(409, { error: "Ora sau pacientul a fost programat între timp." });
+    response = apiError(request, 409, "slotTaken");
   } else {
     let sent = false;
     try {
-      await sendConfirmationEmail(appointmentEmail(input.email, id, doctorName, input.startsAt));
+      await sendConfirmationEmail(appointmentEmail(input.email, id, doctorName, input.startsAt, requestLocale(request)));
       sent = true;
     } catch {
       removePendingAppointment(id);
@@ -51,7 +52,7 @@ async function reserveAndNotify(input: BookingInput, doctorName: string): Promis
       activateAppointment(id);
       response = json(201, { ok: true, id });
     } else {
-      response = json(503, { error: "Nu s-a putut trimite e-mailul de confirmare. Programarea nu a fost salvată." });
+      response = apiError(request, 503, "emailFailed");
     }
   }
   return response;

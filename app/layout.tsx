@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { LocaleProvider } from "../lib/client/i18n";
+import { pageLocale, pageMessages } from "../lib/server/page-locale";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Empatia — grijă care te ascultă",
-  description: "Centrul Medical Empatia — medicină de familie și medicina muncii în Târgu Mureș.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = (await pageMessages()).portal;
+  return { title: meta.title, description: meta.description };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  await headers();
+  const locale = await pageLocale();
   return (
-    <html lang="ro">
-      <body className="bg-paper font-sans text-ink antialiased">{children}</body>
+    <html lang={locale}>
+      <body className="bg-paper font-sans text-ink antialiased">
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

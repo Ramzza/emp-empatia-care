@@ -1,4 +1,7 @@
 import { createTransport } from "nodemailer";
+import { intlLocale } from "../i18n/locales";
+import type { Locale } from "../i18n/locales";
+import { serverMessages } from "../i18n/server-messages";
 import { appOrigin, timeZone } from "./config";
 import type { ConfirmationEmail, ConfirmationMailer } from "./types";
 
@@ -42,20 +45,24 @@ export async function sendConfirmationEmail(message: ConfirmationEmail): Promise
   await mailer(message);
 }
 
-export function appointmentEmail(email: string, id: string, doctorName: string, startsAt: string): ConfirmationEmail {
+// Written in the language the patient booked in.
+export function appointmentEmail(
+  email: string, id: string, doctorName: string, startsAt: string, locale: Locale,
+): ConfirmationEmail {
+  const t = serverMessages[locale].email;
   const cancelUrl = new URL(`/cancel/${id}`, appOrigin());
-  const localTime = new Intl.DateTimeFormat("ro-RO", {
+  const localTime = new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone, dateStyle: "long", timeStyle: "short",
   }).format(new Date(startsAt));
   return {
     to: email,
-    subject: "Confirmarea programării - Empatia",
+    subject: t.subject,
     text: [
-      "Programarea ta a fost confirmată.",
-      `Medic: ${doctorName}`,
-      `Data și ora: ${localTime}`,
-      `ID programare: ${id}`,
-      `Pentru anulare, accesează: ${cancelUrl}`,
+      t.confirmed,
+      `${t.doctor}: ${doctorName}`,
+      `${t.when}: ${localTime}`,
+      `${t.id}: ${id}`,
+      `${t.cancel}: ${cancelUrl}`,
     ].join("\n"),
   };
 }

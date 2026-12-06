@@ -1,8 +1,8 @@
 import type { FaqEntry } from "../lib/shared";
 
-export function FaqList({ faqs }: { faqs: FaqEntry[] }) {
+export function FaqList({ faqs, empty }: { faqs: FaqEntry[]; empty: string }) {
   if (faqs.length === 0) {
-    return <p className="mt-8 text-sm text-muted">Nu există încă întrebări publicate.</p>;
+    return <p className="mt-8 text-sm text-muted">{empty}</p>;
   }
   return (
     <div className="mt-8 divide-y divide-ink/10 rounded border border-ink/10 bg-white">

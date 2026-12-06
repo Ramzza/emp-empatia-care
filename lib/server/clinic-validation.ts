@@ -1,3 +1,5 @@
+import { locales } from "../i18n/locales";
+import type { LocalizedText } from "../i18n/locales";
 import type { ClinicConfig, ClinicContact, ClinicDoctor, ClinicPhone } from "../shared";
 
 type Fields = Record<string, unknown>;
@@ -29,13 +31,28 @@ function list(value: unknown, where: string, min: number, max: number): unknown[
   return value;
 }
 
+// Either one text for every language, or { "ro": ..., "en": ..., "hu": ... } where
+// a missing English or Hungarian text falls back to the Romanian one.
+function localizedText(value: unknown, where: string, max: number): LocalizedText {
+  let result: LocalizedText;
+  if (typeof value === "object" && value !== null) {
+    const fields = fieldsOf(value, where, [...locales]);
+    const ro = text(fields.ro, `${where}.ro`, max, true);
+    result = { ro, en: text(fields.en, `${where}.en`, max, true) || ro, hu: text(fields.hu, `${where}.hu`, max, true) || ro };
+  } else {
+    const shared = text(value, where, max, true);
+    result = { ro: shared, en: shared, hu: shared };
+  }
+  return result;
+}
+
 function parseDoctor(value: unknown, index: number): ClinicDoctor {
   const fields = fieldsOf(value, `doctors[${index}]`, ["id", "name", "role"]);
   const id = text(fields.id, `doctors[${index}].id`, 40);
   if (!doctorIdPattern.test(id)) {
     throw new Error(`Clinic configuration: doctors[${index}].id may use only a-z, 0-9, and hyphens.`);
   }
-  return { id, name: text(fields.name, `doctors[${index}].name`, 120), role: text(fields.role, `doctors[${index}].role`, 200, true) };
+  return { id, name: text(fields.name, `doctors[${index}].name`, 120), role: localizedText(fields.role, `doctors[${index}].role`, 200) };
 }
 
 function parsePhone(value: unknown, index: number): ClinicPhone {
